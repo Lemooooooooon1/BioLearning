@@ -67,27 +67,42 @@ export default function Exam() {
 
   if (!started) {
     return (
-      <div>
-        <h1 className="text-2xl font-bold mb-4">⏱️ דמה-בגרות מתוזמן</h1>
+      <div className="animate-fade-in">
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">⏱️ דמה-בגרות מתוזמן</h1>
+        <p className="text-slate-600 dark:text-slate-400 mb-4">
+          סימולציה למבנה הבחינה הרשמית בתשפ״ו, עם טיימר ותוצאות מיידיות.
+        </p>
         <div className="card max-w-2xl mx-auto">
-          <p className="text-slate-700 leading-relaxed">
-            הדמה בנוי במבנה דומה לבחינת בגרות במיקוד תשפ״ו (שאלון 043381/043387/043371):
+          <div className="text-5xl text-center mb-3">⏱️</div>
+          <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+            הדמה בנוי לפי שאלון 043381/043387/043371 בתשפ״ו:
           </p>
-          <ul className="list-disc pr-6 mt-2 text-slate-700 space-y-1">
-            <li>
-              <b>פרק ראשון:</b> 20 שאלות אמריקאיות. ניקוד מלא — 15 תשובות נכונות מתוך 20 (לפי חוקי
-              מענה תשפ״ו).
+          <ul className="space-y-2 mt-3">
+            <li className="flex gap-2 items-start">
+              <span className="chip bg-bio-100 dark:bg-bio-900/30 text-bio-700 dark:text-bio-300">פרק 1</span>
+              <span className="text-slate-700 dark:text-slate-200 flex-1">
+                20 שאלות אמריקאיות. ניקוד מלא — 15 תשובות נכונות מתוך 20.
+              </span>
             </li>
-            <li>
-              <b>פרק שני:</b> 7 שאלות פתוחות — את עונה על 4.
+            <li className="flex gap-2 items-start">
+              <span className="chip bg-leaf-100 dark:bg-leaf-900/30 text-leaf-700 dark:text-leaf-300">פרק 2</span>
+              <span className="text-slate-700 dark:text-slate-200 flex-1">
+                7 שאלות פתוחות — תעני על 4.
+              </span>
             </li>
-            <li>
-              <b>פרק שלישי (העמקה):</b> 3 שאלות — את עונה על כולן.
+            <li className="flex gap-2 items-start">
+              <span className="chip bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">העמקה</span>
+              <span className="text-slate-700 dark:text-slate-200 flex-1">
+                3 שאלות חובה (חיידקים/נגיפים, השוואתית, ביטוי גנים).
+              </span>
             </li>
-            <li>זמן: 60 דקות (יישומי, לא הזמן הרשמי).</li>
+            <li className="flex gap-2 items-start">
+              <span className="chip bg-sun-100 dark:bg-sun-900/30 text-sun-700 dark:text-sun-300">זמן</span>
+              <span className="text-slate-700 dark:text-slate-200 flex-1">60 דקות.</span>
+            </li>
           </ul>
-          <button className="btn btn-primary w-full mt-4" onClick={start}>
-            התחילי דמה-בגרות
+          <button className="btn btn-primary w-full mt-5 text-base" onClick={start}>
+            🚀 התחילי דמה-בגרות
           </button>
         </div>
       </div>
@@ -96,27 +111,22 @@ export default function Exam() {
 
   return (
     <div>
-      <div className="card mb-4 sticky top-24 z-20 flex items-center justify-between">
-        <h1 className="text-xl font-bold">⏱️ דמה-בגרות</h1>
+      <div className="card mb-4 sticky top-32 z-20 flex items-center justify-between">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">⏱️ דמה-בגרות</h1>
         <div className="flex items-center gap-3">
           <span
-            className={`font-mono text-2xl ${
-              time < 60 ? "text-rose-600" : "text-bio-700"
+            className={`font-mono text-2xl tabular-nums px-3 py-1 rounded-lg ${
+              time < 60
+                ? "bg-coral-100 dark:bg-coral-900/30 text-coral-700 dark:text-coral-300 animate-pulse"
+                : "bg-bio-100 dark:bg-bio-900/30 text-bio-700 dark:text-bio-300"
             }`}
           >
             {fmt(time)}
           </span>
           {!submitted ? (
-            <button
-              className="btn btn-primary"
-              onClick={() => setSubmitted(true)}
-            >
-              סיימי
-            </button>
+            <button className="btn btn-primary" onClick={() => setSubmitted(true)}>סיימי</button>
           ) : (
-            <button className="btn btn-secondary" onClick={start}>
-              דמה חדשה
-            </button>
+            <button className="btn btn-secondary" onClick={start}>דמה חדשה</button>
           )}
         </div>
       </div>

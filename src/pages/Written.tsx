@@ -37,91 +37,108 @@ export default function Written() {
     setShowAnswer(false);
   };
 
-  // simple coverage heuristic — how many of the answer's keywords appear in the user's text
   const coverage = useMemo(() => {
     if (!current?.keywords || !text) return 0;
-    const lower = text;
-    const hits = current.keywords.filter((k) => lower.includes(k)).length;
+    const hits = current.keywords.filter((k) => text.includes(k)).length;
     return Math.round((hits / current.keywords.length) * 100);
   }, [current, text]);
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-4">✍️ תשובה פתוחה</h1>
+    <div className="animate-fade-in">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">✍️ תשובה פתוחה</h1>
+      <p className="text-slate-600 dark:text-slate-400 mb-4">
+        כתבי תשובה מלאה. נספר לך כמה ממונחי-המפתח שילבת — והשווי לתשובה הרשמית.
+      </p>
       <TopicPicker selected={selected} onChange={setSelected} />
 
       {!current && (
         <div className="card text-center">
-          <p className="mb-4 text-slate-600">
-            כיתבי תשובה מלאה לכל שאלה והשווי לתשובת המקור. {pool.length} פריטים נבחרו.
+          <div className="text-5xl mb-3">✍️</div>
+          <p className="mb-4 text-slate-600 dark:text-slate-300">
+            <span className="font-bold text-slate-900 dark:text-slate-100">{pool.length}</span> פריטים נבחרו.
           </p>
-          <button
-            className="btn btn-primary"
-            onClick={start}
-            disabled={pool.length === 0}
-          >
+          <button className="btn btn-primary" onClick={start} disabled={pool.length === 0}>
             התחילי
           </button>
         </div>
       )}
 
       {current && (
-        <div className="card max-w-3xl mx-auto">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-            <span>
-              {idx + 1} / {order.length}
-            </span>
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-3 bg-slate-200/60 dark:bg-slate-700/60 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="bg-gradient-to-l from-leaf-500 to-bio-500 h-full transition-all"
+              style={{ width: `${((idx + 1) / order.length) * 100}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span>{idx + 1} / {order.length}</span>
             <span>{topics.find((t) => t.id === current.topicId)?.name}</span>
           </div>
-          <div className="text-lg font-semibold mb-3">{current.question}</div>
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="כתבי כאן את תשובתך..."
-            className="w-full border border-slate-300 rounded-xl p-3 min-h-[160px] focus:ring-2 focus:ring-bio-400 focus:border-bio-500 outline-none"
-          />
-          {current.keywords && current.keywords.length > 0 && (
-            <div className="text-xs text-slate-500 mt-2">
-              כיסוי מונחי-מפתח בתשובה שלך:{" "}
-              <span className="font-bold">{coverage}%</span>
-              <span className="mr-1">({current.keywords.join(", ")})</span>
-            </div>
-          )}
 
-          {!showAnswer ? (
-            <button
-              className="btn btn-primary mt-3 w-full"
-              onClick={() => setShowAnswer(true)}
-            >
-              השוואה לתשובת המקור
-            </button>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <div className="rounded-xl bg-leaf-50 border border-leaf-200 p-3">
-                <div className="font-bold text-leaf-800 mb-1">תשובה רשמית</div>
-                <div className="text-slate-700 leading-relaxed">
-                  {current.answer}
+          <div key={current.id} className="card animate-pop">
+            <div className="text-lg md:text-xl font-semibold mb-4 text-slate-800 dark:text-slate-100 leading-relaxed">
+              {current.question}
+            </div>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="כתבי כאן את תשובתך..."
+              className="input-field min-h-[180px] leading-relaxed"
+            />
+            {current.keywords && current.keywords.length > 0 && (
+              <div className="mt-3 flex items-center justify-between flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1">
+                  {current.keywords.map((k) => {
+                    const hit = text.includes(k);
+                    return (
+                      <span
+                        key={k}
+                        className={`chip border ${
+                          hit
+                            ? "bg-leaf-100 text-leaf-800 border-leaf-300 dark:bg-leaf-900/30 dark:text-leaf-300 dark:border-leaf-700"
+                            : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-500 dark:border-slate-700"
+                        }`}
+                      >
+                        {hit && "✓ "}{k}
+                      </span>
+                    );
+                  })}
+                </div>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  כיסוי: <span className="font-bold text-bio-600 dark:text-bio-400">{coverage}%</span>
+                </span>
+              </div>
+            )}
+
+            {!showAnswer ? (
+              <button className="btn btn-primary w-full mt-4" onClick={() => setShowAnswer(true)}>
+                השוואה לתשובת המקור
+              </button>
+            ) : (
+              <div className="mt-4 space-y-3 animate-fade-in">
+                <div className="rounded-xl bg-leaf-50 dark:bg-leaf-900/30 border border-leaf-200 dark:border-leaf-700 p-4">
+                  <div className="font-bold text-leaf-800 dark:text-leaf-300 mb-1.5">
+                    📘 תשובה רשמית
+                  </div>
+                  <div className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                    {current.answer}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button className="btn btn-coral" onClick={() => next(false)}>
+                    לא הצלחתי
+                  </button>
+                  <button className="btn btn-leaf" onClick={() => next(true)}>
+                    ✓ ידעתי
+                  </button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  className="btn bg-rose-100 text-rose-800 hover:bg-rose-200"
-                  onClick={() => next(false)}
-                >
-                  לא הצלחתי
-                </button>
-                <button className="btn btn-leaf" onClick={() => next(true)}>
-                  ידעתי בעיקר
-                </button>
-              </div>
-            </div>
-          )}
-          <button
-            className="btn btn-secondary w-full mt-2"
-            onClick={start}
-          >
-            ערבבי מחדש
-          </button>
+            )}
+            <button className="btn btn-ghost w-full mt-2 text-sm" onClick={start}>
+              🔀 ערבבי מחדש
+            </button>
+          </div>
         </div>
       )}
     </div>

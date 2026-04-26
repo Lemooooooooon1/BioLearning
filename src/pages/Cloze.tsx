@@ -16,9 +16,7 @@ export default function Cloze() {
   const pool = useMemo(
     () =>
       topics.flatMap((t) =>
-        selected.has(t.id)
-          ? (itemsByTopic[t.id] || []).filter((i) => i.cloze)
-          : [],
+        selected.has(t.id) ? (itemsByTopic[t.id] || []).filter((i) => i.cloze) : [],
       ),
     [selected],
   );
@@ -33,16 +31,13 @@ export default function Cloze() {
   const current = order.length > 0 ? pool.find((p) => p.id === order[idx]) : null;
   const blanks = useMemo(() => current?.cloze?.blanks || [], [current]);
 
-  // Initialize answers when item changes
   useEffect(() => {
     setAnswers(new Array(blanks.length).fill(""));
   }, [blanks.length, current?.id]);
 
   const submit = () => {
     if (!current?.cloze) return;
-    const allCorrect = blanks.every(
-      (b, i) => (answers[i] || "").trim() === b,
-    );
+    const allCorrect = blanks.every((b, i) => (answers[i] || "").trim() === b);
     record(current.id, allCorrect);
     setSubmitted(true);
   };
@@ -53,7 +48,6 @@ export default function Cloze() {
     setIdx((i) => (i + 1 < order.length ? i + 1 : 0));
   };
 
-  // Render text with input boxes
   const renderText = () => {
     if (!current?.cloze) return null;
     const parts = current.cloze.text.split("_____");
@@ -75,13 +69,14 @@ export default function Cloze() {
               setAnswers(next);
             }}
             disabled={submitted}
-            className={`mx-1 w-32 px-2 py-1 rounded-md border outline-none ${
+            className={`mx-1.5 w-32 px-2.5 py-1 rounded-lg border-2 outline-none transition-colors text-center ${
               isOk
-                ? "border-leaf-500 bg-leaf-50"
+                ? "border-leaf-500 bg-leaf-50 dark:bg-leaf-900/30 text-leaf-800 dark:text-leaf-300 font-semibold"
                 : isBad
-                ? "border-rose-500 bg-rose-50"
-                : "border-slate-300 focus:border-bio-500"
+                ? "border-coral-500 bg-coral-50 dark:bg-coral-900/30 text-coral-800 dark:text-coral-300"
+                : "border-slate-300 dark:border-slate-600 dark:bg-slate-800 focus:border-bio-500 focus:bg-bio-50/50 dark:focus:bg-bio-900/30"
             }`}
+            placeholder="..."
           />,
         );
       }
@@ -90,64 +85,66 @@ export default function Cloze() {
   };
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-4">✏️ השלם את החסר</h1>
+    <div className="animate-fade-in">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">✏️ השלם את החסר</h1>
+      <p className="text-slate-600 dark:text-slate-400 mb-4">
+        מלאי את מילות-המפתח החסרות במשפט.
+      </p>
       <TopicPicker selected={selected} onChange={setSelected} />
 
       {!current && (
         <div className="card text-center">
-          <p className="mb-4 text-slate-600">
-            {pool.length} השלמות זמינות.
+          <div className="text-5xl mb-3">✏️</div>
+          <p className="mb-4 text-slate-600 dark:text-slate-300">
+            <span className="font-bold text-slate-900 dark:text-slate-100">{pool.length}</span> השלמות זמינות.
           </p>
-          <button
-            className="btn btn-primary"
-            onClick={start}
-            disabled={pool.length === 0}
-          >
+          <button className="btn btn-primary" onClick={start} disabled={pool.length === 0}>
             התחילי
           </button>
         </div>
       )}
 
       {current && (
-        <div className="card max-w-3xl mx-auto">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-3 bg-slate-200/60 dark:bg-slate-700/60 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="bg-gradient-to-l from-purple-500 to-bio-500 h-full transition-all"
+              style={{ width: `${((idx + 1) / order.length) * 100}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
             <span>{idx + 1} / {order.length}</span>
             <span>{topics.find((t) => t.id === current.topicId)?.name}</span>
           </div>
-          <div className="text-lg leading-loose">{renderText()}</div>
-          {submitted && (
-            <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="font-bold mb-1">תשובות נכונות:</div>
-              <div className="flex flex-wrap gap-2">
-                {blanks.map((b, i) => (
-                  <span key={i} className="chip bg-leaf-100 text-leaf-800">
-                    {b}
-                  </span>
-                ))}
-              </div>
+          <div key={current.id} className="card animate-pop">
+            <div className="text-lg leading-loose text-slate-800 dark:text-slate-100">
+              {renderText()}
             </div>
-          )}
-          <div className="grid grid-cols-2 gap-2 mt-3">
-            {!submitted ? (
-              <>
-                <button className="btn btn-secondary" onClick={start}>
-                  ערבבי מחדש
-                </button>
-                <button className="btn btn-primary" onClick={submit}>
-                  בדקי
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="btn btn-secondary" onClick={start}>
-                  ערבבי מחדש
-                </button>
-                <button className="btn btn-primary" onClick={next}>
-                  שאלה הבאה
-                </button>
-              </>
+            {submitted && (
+              <div className="mt-4 p-3 rounded-xl bg-leaf-50 dark:bg-leaf-900/30 border border-leaf-200 dark:border-leaf-700 animate-fade-in">
+                <div className="font-bold mb-1.5 text-leaf-800 dark:text-leaf-300">תשובות נכונות</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {blanks.map((b, i) => (
+                    <span key={i} className="chip bg-white dark:bg-slate-800 text-leaf-800 dark:text-leaf-300 border border-leaf-300 dark:border-leaf-700">
+                      {i + 1}. {b}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
+            <div className="grid grid-cols-2 gap-2 mt-4">
+              {!submitted ? (
+                <>
+                  <button className="btn btn-ghost" onClick={start}>🔀 ערבבי מחדש</button>
+                  <button className="btn btn-primary" onClick={submit}>בדקי</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn btn-ghost" onClick={start}>🔀 ערבבי מחדש</button>
+                  <button className="btn btn-primary" onClick={next}>שאלה הבאה ←</button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
